@@ -1,0 +1,6 @@
+{
+  "name": "NEXKART",
+  "description": "NEXKART - Fashion Delivered Fast. Experience premium modern streetwear, clothing, footwear, and accessory deliveries in under 60 minutes with interactive Try & Buy, live tracking, and an admin control center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
