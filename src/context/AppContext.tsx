@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Product, CartItem, Order, User, ShippingAddress, OrderStatus } from '../types';
+import { Product, CartItem, Order, User, ShippingAddress, OrderStatus, SavedAddress } from '../types';
 import { INITIAL_PRODUCTS } from '../data/initialProducts';
 
-type ActivePage = 'home' | 'product' | 'cart' | 'checkout' | 'tracking' | 'auth' | 'admin';
+type ActivePage = 'home' | 'product' | 'cart' | 'checkout' | 'tracking' | 'auth' | 'admin' | 'wishlist' | 'addresses' | 'profile';
 
 interface AppContextType {
   activePage: ActivePage;
@@ -39,6 +39,20 @@ interface AppContextType {
   orders: Order[];
   createOrder: (address: ShippingAddress, paymentMethod: 'UPI' | 'Credit Card' | 'Debit Card' | 'Net Banking' | 'Cash on Delivery') => Order;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+
+  // Wishlist state
+  wishlist: Product[];
+  addToWishlist: (product: Product) => void;
+  removeFromWishlist: (productId: string) => void;
+  toggleWishlist: (product: Product) => void;
+  isInWishlist: (productId: string) => boolean;
+
+  // Saved Addresses state
+  userAddresses: SavedAddress[];
+  addUserAddress: (address: Omit<SavedAddress, 'id'>) => void;
+  updateUserAddress: (id: string, address: Omit<SavedAddress, 'id'>) => void;
+  deleteUserAddress: (id: string) => void;
+  setDefaultAddress: (id: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -75,6 +89,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return stored ? JSON.parse(stored) : [];
   });
 
+  const [wishlist, setWishlist] = useState<Product[]>(() => {
+    const stored = localStorage.getItem('nexkart_wishlist');
+    return stored ? JSON.parse(stored) : [];
+  });
+
+  const [userAddresses, setUserAddresses] = useState<SavedAddress[]>(() => {
+    const stored = localStorage.getItem('nexkart_addresses');
+    return stored ? JSON.parse(stored) : [
+      {
+        id: 'addr-1',
+        name: 'Alex Mercer',
+        phone: '+1 (555) 234-5678',
+        street: '742 Evergreen Terrace',
+        city: 'Springfield',
+        zipCode: '97477',
+        isDefault: true
+      },
+      {
+        id: 'addr-2',
+        name: 'Alex Mercer',
+        phone: '+1 (555) 987-6543',
+        street: '88 Tech Hub Boulevard, Flat 4B',
+        city: 'Metropolis',
+        zipCode: '10001',
+        isDefault: false
+      }
+    ];
+  });
+
   // Sync to localStorage when states change
   useEffect(() => {
     localStorage.setItem('nexkart_products', JSON.stringify(products));
@@ -91,6 +134,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     localStorage.setItem('nexkart_orders', JSON.stringify(orders));
   }, [orders]);
+
+  useEffect(() => {
+    localStorage.setItem('nexkart_wishlist', JSON.stringify(wishlist));
+  }, [wishlist]);
+
+  useEffect(() => {
+    localStorage.setItem('nexkart_addresses', JSON.stringify(userAddresses));
+  }, [userAddresses]);
 
   // Handle order tracking progress simulation
   useEffect(() => {
@@ -240,6 +291,80 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status } : o));
   };
 
+  // Wishlist Operations
+  const addToWishlist = (product: Product) => {
+    setWishlist(prev => {
+      if (prev.some(p => p.id === product.id)) return prev;
+      return [...prev, product];
+    });
+  };
+
+  const removeFromWishlist = (productId: string) => {
+    setWishlist(prev => prev.filter(p => p.id !== productId));
+  };
+
+  const toggleWishlist = (product: Product) => {
+    setWishlist(prev => {
+      if (prev.some(p => p.id === product.id)) {
+        return prev.filter(p => p.id !== product.id);
+      }
+      return [...prev, product];
+    });
+  };
+
+  const isInWishlist = (productId: string) => {
+    return wishlist.some(p => p.id === productId);
+  };
+
+  // Saved Addresses Operations
+  const addUserAddress = (address: Omit<SavedAddress, 'id'>) => {
+    const newAddr: SavedAddress = {
+      ...address,
+      id: `addr-${Date.now()}`,
+      isDefault: userAddresses.length === 0 ? true : address.isDefault || false
+    };
+
+    setUserAddresses(prev => {
+      if (newAddr.isDefault) {
+        return prev.map(a => ({ ...a, isDefault: false })).concat(newAddr);
+      }
+      return [...prev, newAddr];
+    });
+  };
+
+  const updateUserAddress = (id: string, address: Omit<SavedAddress, 'id'>) => {
+    setUserAddresses(prev => {
+      const updated = prev.map(a => {
+        if (a.id === id) {
+          return { ...address, id, isDefault: address.isDefault ?? a.isDefault };
+        }
+        return a;
+      });
+
+      if (address.isDefault) {
+        return updated.map(a => a.id === id ? { ...a, isDefault: true } : { ...a, isDefault: false });
+      }
+      return updated;
+    });
+  };
+
+  const deleteUserAddress = (id: string) => {
+    setUserAddresses(prev => {
+      const filtered = prev.filter(a => a.id !== id);
+      if (filtered.length > 0 && !filtered.some(a => a.isDefault)) {
+        filtered[0].isDefault = true;
+      }
+      return filtered;
+    });
+  };
+
+  const setDefaultAddress = (id: string) => {
+    setUserAddresses(prev => prev.map(a => ({
+      ...a,
+      isDefault: a.id === id
+    })));
+  };
+
   return (
     <AppContext.Provider value={{
       activePage,
@@ -265,7 +390,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setTryAndBuyEnabled,
       orders,
       createOrder,
-      updateOrderStatus
+      updateOrderStatus,
+      wishlist,
+      addToWishlist,
+      removeFromWishlist,
+      toggleWishlist,
+      isInWishlist,
+      userAddresses,
+      addUserAddress,
+      updateUserAddress,
+      deleteUserAddress,
+      setDefaultAddress
     }}>
       {children}
     </AppContext.Provider>

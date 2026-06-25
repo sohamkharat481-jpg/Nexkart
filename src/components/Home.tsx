@@ -10,8 +10,11 @@ export const Home: React.FC = () => {
   const [tryOnSize, setTryOnSize] = useState<string>('M');
   const [tryOnColor, setTryOnColor] = useState<string>('Off-White');
   const [simulationActive, setSimulationActive] = useState(false);
-
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Local state for tracking quick-add loading and success feedbacks
+  const [addingToCartId, setAddingToCartId] = useState<string | null>(null);
+  const [addedFeedbackId, setAddedFeedbackId] = useState<string | null>(null);
 
   // Filter products based on selected category and search query
   const filteredProducts = products.filter(p => {
@@ -46,34 +49,34 @@ export const Home: React.FC = () => {
 
   const handleQuickAdd = (e: React.MouseEvent, product: Product) => {
     e.stopPropagation();
-    // Default to first size and color
-    const defaultSize = product.sizes[0];
-    const defaultColor = product.colors[0];
-    addToCart(product, 1, defaultSize, defaultColor);
-    
-    // Quick feedback alert or change button text
-    const btn = e.currentTarget as HTMLButtonElement;
-    const originalText = btn.innerHTML;
-    btn.innerHTML = 'Added! ✓';
-    btn.classList.remove('bg-white', 'text-black');
-    btn.classList.add('bg-emerald-600', 'text-white');
+    if (addingToCartId || addedFeedbackId) return;
+
+    setAddingToCartId(product.id);
+
+    // Simulate high-speed dark-store checkout latency (e.g. 500ms)
     setTimeout(() => {
-      btn.innerHTML = originalText;
-      btn.classList.remove('bg-emerald-600', 'text-white');
-      btn.classList.add('bg-white', 'text-black');
-    }, 1500);
+      const defaultSize = product.sizes[0] || 'M';
+      const defaultColor = product.colors[0] || 'Default';
+      addToCart(product, 1, defaultSize, defaultColor);
+      setAddingToCartId(null);
+      setAddedFeedbackId(product.id);
+
+      setTimeout(() => {
+        setAddedFeedbackId(null);
+      }, 1500);
+    }, 500);
   };
 
   return (
     <div id="home_view" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-24 text-white">
       
       {/* 1. Hero Banner: Fashion Delivered in 60 Minutes */}
-      <section id="hero_section" className="relative mb-12 overflow-hidden rounded-3xl bg-zinc-900 border border-zinc-800 p-8 sm:p-12 lg:p-16">
+      <section id="hero_section" className="relative mb-12 overflow-hidden rounded-3xl bg-zinc-900 border border-zinc-800 p-6 sm:p-12 lg:p-16">
         {/* Subtle grid background accent */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:24px_24px]"></div>
         
         {/* Glowing badge */}
-        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center space-x-1.5 rounded bg-bento-accent px-3 py-1.5 text-[10px] font-black tracking-widest uppercase text-black">
+        <div className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center space-x-1.5 rounded bg-bento-accent px-3 py-1.5 text-[10px] font-black tracking-widest uppercase text-black z-20">
           <Zap className="h-3.5 w-3.5 text-black fill-black animate-pulse" />
           <span>Hyper-Delivery Active</span>
         </div>
@@ -96,7 +99,7 @@ export const Home: React.FC = () => {
                 const element = document.getElementById('products_catalog');
                 element?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="flex items-center justify-center space-x-2 rounded-full bg-white px-8 py-4 text-xs font-black uppercase tracking-widest text-black hover:scale-105 transition-transform"
+              className="flex items-center justify-center space-x-2 rounded-full bg-white px-8 py-4 text-xs font-black uppercase tracking-widest text-black hover:scale-105 transition-transform cursor-pointer"
             >
               <span>Shop the Drop</span>
               <ArrowRight className="h-4 w-4" />
@@ -107,7 +110,7 @@ export const Home: React.FC = () => {
                 const element = document.getElementById('try_buy_section');
                 element?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="rounded-full border border-zinc-800 bg-zinc-950/60 px-8 py-4 text-xs font-black uppercase tracking-widest text-zinc-300 hover:border-bento-accent hover:text-white transition-colors"
+              className="rounded-full border border-zinc-800 bg-zinc-950/60 px-8 py-4 text-xs font-black uppercase tracking-widest text-zinc-300 hover:border-bento-accent hover:text-white transition-colors cursor-pointer"
             >
               Try & Buy Perks
             </button>
@@ -263,29 +266,59 @@ export const Home: React.FC = () => {
                 </div>
 
                 {/* Title & Brand */}
-                <div>
-                  <p className="text-[10px] font-black tracking-widest text-zinc-500 uppercase">{product.brand}</p>
-                  <h3 className="mt-1 text-sm font-black tracking-tight text-white group-hover:text-bento-accent line-clamp-1 italic">
-                    {product.name}
-                  </h3>
-                </div>
-
-                {/* Price & Quick Add */}
-                <div className="mt-4 flex items-center justify-between">
+                <div className="flex-1 flex flex-col justify-between">
                   <div>
+                    <p className="text-[10px] font-black tracking-widest text-zinc-500 uppercase">{product.brand}</p>
+                    <h3 className="mt-1 text-sm font-black tracking-tight text-white group-hover:text-bento-accent line-clamp-1 italic">
+                      {product.name}
+                    </h3>
+                  </div>
+
+                  {/* Clean Pricing block with discount percentage */}
+                  <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span className="text-base font-black text-white">${product.price}</span>
                     {product.originalPrice && (
-                      <span className="ml-1.5 text-xs text-zinc-500 line-through font-medium">${product.originalPrice}</span>
+                      <>
+                        <span className="text-xs text-zinc-500 line-through font-medium">${product.originalPrice}</span>
+                        <span className="text-[9px] font-black bg-red-600/15 text-red-400 px-1.5 py-0.5 rounded border border-red-500/10 font-sans tracking-tight">
+                          -{Math.round((1 - product.price / product.originalPrice) * 100)}%
+                        </span>
+                      </>
                     )}
                   </div>
                   
-                  <button
-                    id={`quick_add_btn_${product.id}`}
-                    onClick={(e) => handleQuickAdd(e, product)}
-                    className="rounded-xl bg-bento-accent px-3.5 py-2 text-[10px] font-black tracking-wider uppercase text-black hover:bg-white transition-all cursor-pointer"
-                  >
-                    Quick Add
-                  </button>
+                  {/* Clean, Full-Width Quick Add Button with feedback states */}
+                  <div className="mt-4 pt-1">
+                    <button
+                      id={`quick_add_btn_${product.id}`}
+                      onClick={(e) => handleQuickAdd(e, product)}
+                      disabled={addingToCartId === product.id}
+                      className={`w-full rounded-xl py-2.5 text-[10px] font-black tracking-widest uppercase transition-all duration-300 flex items-center justify-center space-x-1.5 cursor-pointer relative ${
+                        addingToCartId === product.id
+                          ? 'bg-zinc-800 text-zinc-400 cursor-not-allowed'
+                          : addedFeedbackId === product.id
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-bento-accent hover:bg-white text-black'
+                      }`}
+                    >
+                      {addingToCartId === product.id ? (
+                        <div className="flex items-center space-x-1.5">
+                          <svg className="animate-spin h-3.5 w-3.5 text-zinc-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                          </svg>
+                          <span>Adding...</span>
+                        </div>
+                      ) : addedFeedbackId === product.id ? (
+                        <span className="flex items-center space-x-1 font-extrabold text-white-forced">
+                          <Check className="h-3.5 w-3.5 stroke-[3]" />
+                          <span>Added!</span>
+                        </span>
+                      ) : (
+                        <span>Quick Add</span>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

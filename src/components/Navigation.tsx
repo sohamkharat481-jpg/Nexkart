@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { ShoppingBag, User, Sliders, LogOut, Package, Zap, Home as HomeIcon } from 'lucide-react';
+import { ShoppingBag, User, Sliders, LogOut, Package, Zap, Home as HomeIcon, Heart, MapPin } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export const Navigation: React.FC = () => {
-  const { activePage, setActivePage, cart, currentUser, logout, orders } = useApp();
+  const { activePage, setActivePage, cart, currentUser, logout, orders, wishlist } = useApp();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
 
   const cartItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
@@ -20,6 +20,15 @@ export const Navigation: React.FC = () => {
       <div className="bg-zinc-950 text-[9px] text-center py-2 border-b border-zinc-900 text-zinc-400 font-black uppercase tracking-widest flex items-center justify-center space-x-2">
         <span className="h-1.5 w-1.5 bg-bento-accent rounded-full animate-pulse"></span>
         <span>Startup Demo Mode Active — Browse, checkout, and track simulated transactions</span>
+      </div>
+
+      {/* High-Visibility Brand Tagline Bar */}
+      <div className="bg-bento-accent py-2.5 border-b border-zinc-200 text-zinc-900 text-[10px] sm:text-xs font-black uppercase tracking-widest flex items-center justify-center space-x-2 shadow-sm">
+        <Zap className="h-3.5 w-3.5 text-zinc-900 fill-zinc-900" />
+        <span>FASHION DELIVERED IN 60 MINUTES</span>
+        <span className="hidden md:inline-block h-1.5 w-1.5 bg-zinc-900 rounded-full"></span>
+        <span className="hidden md:inline-block">TRY & BUY AT YOUR DOORSTEP</span>
+        <Zap className="h-3.5 w-3.5 text-zinc-900 fill-zinc-900" />
       </div>
 
       {/* Top Header */}
@@ -47,7 +56,7 @@ export const Navigation: React.FC = () => {
           </div>
 
           {/* Right Navigation Controls */}
-          <nav id="desktop_nav" className="flex items-center space-x-4">
+          <nav id="desktop_nav" className="hidden sm:flex items-center space-x-4">
             
             {/* Home Link (Desktop) */}
             <button 
@@ -175,6 +184,42 @@ export const Navigation: React.FC = () => {
                   )}
 
                   <button 
+                    id="dropdown_profile"
+                    onClick={() => {
+                      setActivePage('profile');
+                      setShowUserDropdown(false);
+                    }}
+                    className="flex w-full items-center space-x-2 rounded px-3 py-2 text-left text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
+                  >
+                    <User className="h-4 w-4 text-bento-accent" />
+                    <span>My Profile</span>
+                  </button>
+
+                  <button 
+                    id="dropdown_wishlist"
+                    onClick={() => {
+                      setActivePage('wishlist');
+                      setShowUserDropdown(false);
+                    }}
+                    className="flex w-full items-center space-x-2 rounded px-3 py-2 text-left text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
+                  >
+                    <Heart className="h-4 w-4 text-bento-accent" />
+                    <span>My Wishlist ({wishlist.length})</span>
+                  </button>
+
+                  <button 
+                    id="dropdown_addresses"
+                    onClick={() => {
+                      setActivePage('addresses');
+                      setShowUserDropdown(false);
+                    }}
+                    className="flex w-full items-center space-x-2 rounded px-3 py-2 text-left text-sm text-zinc-300 hover:bg-zinc-900 hover:text-white transition-colors"
+                  >
+                    <MapPin className="h-4 w-4 text-bento-accent" />
+                    <span>My Addresses</span>
+                  </button>
+
+                  <button 
                     id="dropdown_logout"
                     onClick={() => {
                       logout();
@@ -243,9 +288,9 @@ export const Navigation: React.FC = () => {
           /* Profile / Auth Button for user */
           <button 
             id="mobile_nav_auth"
-            onClick={() => currentUser ? setShowUserDropdown(!showUserDropdown) : handleNavClick('auth')}
+            onClick={() => currentUser ? setActivePage('profile') : setActivePage('auth')}
             className={`flex flex-col items-center space-y-1 py-1 px-3 ${
-              activePage === 'auth' ? 'text-white' : 'text-zinc-500'
+              activePage === 'profile' || activePage === 'auth' ? 'text-white' : 'text-zinc-500'
             }`}
           >
             <User className="h-5 w-5" />

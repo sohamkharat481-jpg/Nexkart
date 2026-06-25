@@ -33,6 +33,11 @@ export interface ShippingAddress {
   zipCode: string;
 }
 
+export interface SavedAddress extends ShippingAddress {
+  id: string;
+  isDefault?: boolean;
+}
+
 export type OrderStatus = 'Received' | 'Packed' | 'Out for Delivery' | 'Delivered';
 
 export interface Order {

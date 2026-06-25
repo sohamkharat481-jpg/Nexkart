@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { ChevronLeft, Star, Zap, ShoppingBag, ShieldAlert, Sparkles, Check } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ChevronLeft, Star, Zap, ShoppingBag, ShieldAlert, Sparkles, Check, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 
 export const ProductDetail: React.FC = () => {
   const { products, selectedProductId, setActivePage, addToCart } = useApp();
@@ -26,6 +26,8 @@ export const ProductDetail: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || 'One Size');
   const [selectedColor, setSelectedColor] = useState<string>(product.colors[0] || 'Default');
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   const handleAddToCart = () => {
     addToCart(product, 1, selectedSize, selectedColor);
@@ -89,8 +91,8 @@ export const ProductDetail: React.FC = () => {
             </h1>
 
             {/* Price & Rating Row */}
-            <div className="mt-4 flex items-center justify-between border-b border-zinc-800 pb-5">
-              <div className="flex items-baseline space-x-3">
+            <div className="mt-4 flex flex-wrap items-center justify-between border-b border-zinc-800 pb-5 gap-4">
+              <div className="flex items-baseline space-x-3 flex-wrap gap-y-1.5">
                 <span className="text-3xl font-black text-white">${product.price}</span>
                 {product.originalPrice && (
                   <span className="text-base text-zinc-500 line-through font-medium">${product.originalPrice}</span>
@@ -103,7 +105,7 @@ export const ProductDetail: React.FC = () => {
               </div>
 
               {/* Rating */}
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-1 shrink-0">
                 <div className="flex text-bento-accent">
                   {[...Array(5)].map((_, idx) => (
                     <Star 
