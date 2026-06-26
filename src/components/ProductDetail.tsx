@@ -1,21 +1,22 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { ChevronLeft, Star, Zap, ShoppingBag, ShieldAlert, Sparkles, Check, X, ZoomIn, ZoomOut } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import { ChevronLeft, Star, Zap, ShoppingBag, ShieldAlert, Sparkles, Check, Heart } from 'lucide-react';
+import { motion } from 'motion/react';
 
 export const ProductDetail: React.FC = () => {
-  const { products, selectedProductId, setActivePage, addToCart } = useApp();
+  const { products, selectedProductId, setActivePage, addToCart, toggleWishlist, isInWishlist } = useApp();
   
   // Find product
   const product = products.find(p => p.id === selectedProductId);
 
   if (!product) {
     return (
-      <div id="product_detail_fallback" className="mx-auto max-w-7xl px-4 py-16 text-center text-white">
-        <p className="text-zinc-400">Oops! Product not found or expired.</p>
+      <div id="product_detail_fallback" className="mx-auto max-w-7xl px-4 py-20 text-center">
+        <p className="text-zinc-400 font-accent text-xs uppercase tracking-widest">シルエットが見つかりません</p>
+        <p className="text-zinc-500 mt-2 text-sm font-medium">Oops! Product not found or expired.</p>
         <button 
           onClick={() => setActivePage('home')}
-          className="mt-4 rounded bg-white px-4 py-2 text-xs font-bold text-black"
+          className="mt-6 rounded-full bg-zinc-950 text-white px-8 py-3.5 text-[10px] font-bold uppercase tracking-widest hover:bg-black transition-all cursor-pointer border border-zinc-950"
         >
           Return Home
         </button>
@@ -26,8 +27,6 @@ export const ProductDetail: React.FC = () => {
   const [selectedSize, setSelectedSize] = useState<string>(product.sizes[0] || 'One Size');
   const [selectedColor, setSelectedColor] = useState<string>(product.colors[0] || 'Default');
   const [addedFeedback, setAddedFeedback] = useState(false);
-  const [isViewerOpen, setIsViewerOpen] = useState(false);
-  const [isZoomed, setIsZoomed] = useState(false);
 
   const handleAddToCart = () => {
     addToCart(product, 1, selectedSize, selectedColor);
@@ -35,113 +34,116 @@ export const ProductDetail: React.FC = () => {
     setTimeout(() => setAddedFeedback(false), 2000);
   };
 
+  const isFav = isInWishlist(product.id);
+
   return (
-    <div id="product_detail_view" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 pb-24 text-white">
+    <div id="product_detail_view" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 pb-32">
       
-      {/* Back button */}
+      {/* Back to Collection - Thin Minimalist Typography */}
       <button 
         id="pdp_back_btn"
         onClick={() => setActivePage('home')}
-        className="mb-6 flex items-center space-x-1.5 text-xs font-bold tracking-wider uppercase text-zinc-400 hover:text-white transition-colors"
+        className="mb-8 flex items-center space-x-2 text-[10px] font-bold tracking-[0.25em] uppercase text-zinc-400 hover:text-zinc-900 transition-colors cursor-pointer font-accent"
       >
-        <ChevronLeft className="h-4 w-4" />
+        <ChevronLeft className="h-4 w-4 stroke-[2]" />
         <span>Back to Collection</span>
       </button>
 
       {/* Primary Layout Grid */}
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid gap-12 lg:grid-cols-12 items-start">
         
-        {/* Left Side: Large Product Image Panel */}
+        {/* Left Side: Gorgeous High-Fashion Product Image */}
         <div className="lg:col-span-7">
-          <div className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 aspect-square">
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-zinc-150/50 bg-zinc-50 aspect-[3/4] shadow-sm group">
             <img 
               referrerPolicy="no-referrer"
               src={product.image} 
               alt={product.name}
-              className="h-full w-full object-cover" 
+              className="h-full w-full object-cover transition-transform duration-[3s] group-hover:scale-[1.03]" 
             />
             
             {/* Quick delivery badge absolute overlay */}
-            <div className="absolute top-4 left-4 flex items-center space-x-1.5 rounded bg-black/90 backdrop-blur-md px-3 py-1.5 text-[9px] font-black text-bento-accent tracking-widest uppercase border border-zinc-850">
-              <Zap className="h-4 w-4 text-bento-accent fill-bento-accent animate-pulse" />
-              <span>⚡ DELIVERY ETA: {product.deliveryEtaMinutes} MINS</span>
+            <div className="absolute top-6 left-6 flex items-center space-x-1.5 rounded-full bg-white/95 text-zinc-900 backdrop-blur-sm px-4 py-2.5 text-[9px] font-semibold tracking-widest uppercase border border-amber-100 shadow-md font-accent">
+              <Zap className="h-3.5 w-3.5 text-[#8C6A15] fill-amber-300 animate-pulse" />
+              <span>DELIVERY ETA: {product.deliveryEtaMinutes} Mins</span>
             </div>
 
             {product.isTrending && (
-              <span className="absolute top-4 right-4 rounded bg-red-600 px-2.5 py-1 text-[9px] font-black tracking-widest uppercase text-white">
-                HOT DROP
+              <span className="absolute top-6 right-6 rounded-full bg-[#111827] px-4 py-2 text-[9px] font-semibold tracking-widest uppercase text-white shadow-md font-accent">
+                TRENDING DROP
               </span>
             )}
           </div>
         </div>
 
         {/* Right Side: Configuration & Details */}
-        <div className="lg:col-span-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 flex flex-col justify-between h-full lg:sticky lg:top-28">
           <div>
-            {/* Brand and category */}
-            <div className="flex items-center space-x-2 text-[9px] font-black tracking-widest text-bento-accent uppercase">
+            {/* Brand and category info */}
+            <div className="flex items-center space-x-2.5 text-[9px] font-bold tracking-[0.3em] text-[#8C6A15] uppercase font-accent">
               <span>{product.brand}</span>
-              <span className="text-zinc-600">•</span>
-              <span>{product.category}</span>
+              <span className="text-zinc-200 font-normal">•</span>
+              <span className="text-zinc-400">{product.category}</span>
             </div>
 
-            {/* Product title */}
-            <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl text-white uppercase leading-tight italic">
+            {/* Product Title */}
+            <h1 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-wide text-zinc-950 uppercase leading-none font-accent">
               {product.name}
             </h1>
 
             {/* Price & Rating Row */}
-            <div className="mt-4 flex flex-wrap items-center justify-between border-b border-zinc-800 pb-5 gap-4">
-              <div className="flex items-baseline space-x-3 flex-wrap gap-y-1.5">
-                <span className="text-3xl font-black text-white">${product.price}</span>
+            <div className="mt-6 flex flex-wrap items-center justify-between border-b border-zinc-100 pb-6 gap-4 font-accent">
+              <div className="flex items-baseline space-x-3.5 flex-wrap gap-y-1.5">
+                <span className="text-3xl font-extrabold text-zinc-950">${product.price}</span>
                 {product.originalPrice && (
-                  <span className="text-base text-zinc-500 line-through font-medium">${product.originalPrice}</span>
-                )}
-                {product.originalPrice && (
-                  <span className="rounded bg-bento-accent/10 px-2 py-1 text-[9px] font-black text-bento-accent border border-bento-accent/20">
-                    SAVE {Math.round((1 - product.price / product.originalPrice) * 100)}%
-                  </span>
+                  <>
+                    <span className="text-base text-zinc-400 line-through font-semibold">${product.originalPrice}</span>
+                    <span className="rounded-full bg-red-50 px-3 py-1 text-[9px] font-bold text-red-600 border border-red-150">
+                      SAVE {Math.round((1 - product.price / product.originalPrice) * 100)}%
+                    </span>
+                  </>
                 )}
               </div>
 
-              {/* Rating */}
-              <div className="flex items-center space-x-1 shrink-0">
-                <div className="flex text-bento-accent">
+              {/* Rating representation */}
+              <div className="flex items-center space-x-2 bg-[#FFFDF0] border border-amber-150/45 px-3 py-1.5 rounded-full">
+                <div className="flex text-amber-500">
                   {[...Array(5)].map((_, idx) => (
                     <Star 
                       key={idx} 
-                      className={`h-4 w-4 ${idx < Math.floor(product.rating) ? 'fill-bento-accent text-bento-accent' : 'text-zinc-800'}`} 
+                      className={`h-3 w-3 ${idx < Math.floor(product.rating) ? 'fill-amber-500 text-amber-500' : 'text-zinc-200'}`} 
                     />
                   ))}
                 </div>
-                <span className="text-xs font-bold text-zinc-300">({product.reviewsCount})</span>
+                <span className="text-xs font-bold text-zinc-900">{product.rating}</span>
+                <span className="text-[10px] font-semibold text-zinc-400">({product.reviewsCount})</span>
               </div>
             </div>
 
             {/* Description */}
-            <div className="mt-5">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-zinc-500 italic">Story</h3>
-              <p className="mt-2 text-sm text-zinc-300 leading-relaxed font-sans font-medium">
+            <div className="mt-6">
+              <h3 className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-400 font-accent">The Silhouette Story</h3>
+              <p className="mt-2 text-sm text-zinc-500 leading-relaxed font-sans font-medium">
                 {product.description}
               </p>
             </div>
 
             {/* Size Selector */}
-            <div className="mt-6">
+            <div className="mt-8 font-accent">
               <div className="flex items-center justify-between">
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-zinc-500 italic">Select Size</h3>
-                <span className="text-[10px] text-zinc-400 underline cursor-pointer">Sizing Guide</span>
+                <h3 className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-400">Select Silhouette Size</h3>
+                <span className="text-[9px] text-[#8C6A15] underline hover:text-amber-950 cursor-pointer font-bold tracking-wider">Sizing Guide</span>
               </div>
-              <div className="flex flex-wrap gap-2 mt-3">
+              <div className="flex flex-wrap gap-2.5 mt-3">
                 {product.sizes.map(size => (
                   <button
                     id={`pdp_size_btn_${size}`}
                     key={size}
                     onClick={() => setSelectedSize(size)}
-                    className={`h-11 min-w-[44px] px-4 rounded-xl text-xs font-black uppercase border transition-all cursor-pointer ${
+                    className={`h-11 min-w-[44px] px-4.5 rounded-xl text-xs font-bold uppercase border transition-all cursor-pointer ${
                       selectedSize === size
-                        ? 'bg-bento-accent border-bento-accent text-black font-black'
-                        : 'bg-zinc-950 border-zinc-805 text-zinc-400 hover:border-zinc-500 hover:text-white'
+                        ? 'bg-zinc-950 border-zinc-950 text-white-forced shadow-sm'
+                        : 'bg-white border-zinc-200 text-zinc-600 hover:border-zinc-400'
                     }`}
                   >
                     {size}
@@ -151,18 +153,18 @@ export const ProductDetail: React.FC = () => {
             </div>
 
             {/* Color Selector */}
-            <div className="mt-6">
-              <h3 className="text-[10px] font-black uppercase tracking-widest text-zinc-500 italic">Aesthetic Color</h3>
-              <div className="flex flex-wrap gap-2 mt-3">
+            <div className="mt-8 font-accent">
+              <h3 className="text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-400">Aesthetic Colorway</h3>
+              <div className="flex flex-wrap gap-2.5 mt-3">
                 {product.colors.map(col => (
                   <button
                     id={`pdp_color_btn_${col}`}
                     key={col}
                     onClick={() => setSelectedColor(col)}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-black uppercase border transition-all cursor-pointer ${
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase border transition-all cursor-pointer ${
                       selectedColor === col
-                        ? 'bg-zinc-950 border-bento-accent text-bento-accent font-black'
-                        : 'bg-zinc-950 border-zinc-805 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'
+                        ? 'bg-zinc-950 border-zinc-950 text-white-forced shadow-sm'
+                        : 'bg-white border-zinc-200 text-zinc-600 hover:border-zinc-400'
                     }`}
                   >
                     {col}
@@ -172,45 +174,58 @@ export const ProductDetail: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-8 border-t border-zinc-800 pt-6">
+          <div className="mt-10 border-t border-zinc-100 pt-8">
             
             {/* Try & Buy eligibility promo */}
-            <div className="mb-4 flex items-center space-x-3 rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-400">
-              <Sparkles className="h-5 w-5 text-bento-accent shrink-0" />
-              <span>This drop qualifies for our <strong className="text-bento-accent font-bold">60-minute Try & Buy</strong>. We carry adjacent sizes for risk-free delivery trials.</span>
+            <div className="mb-6 flex items-start space-x-3 rounded-2xl border border-amber-100 bg-[#FFFDF0] p-4.5 text-xs text-zinc-550 leading-relaxed font-accent">
+              <Sparkles className="h-5 w-5 text-[#8C6A15] shrink-0 mt-0.5" />
+              <span>This exclusive silhouette qualifies for our <strong className="text-zinc-950 uppercase font-bold">60-minute Try &amp; Buy</strong> service. Our delivery specialist will fetch adjacent sizes for try-on at your mirror. Keep only what fits.</span>
             </div>
 
             {/* Action buttons */}
             <div className="flex gap-4">
+              {/* Add to Cart button */}
               <button
                 id="pdp_add_to_cart_btn"
                 onClick={handleAddToCart}
                 disabled={product.stock <= 0}
-                className={`flex-1 flex items-center justify-center space-x-3 rounded-full px-8 py-4.5 text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer ${
+                className={`flex-1 flex items-center justify-center space-x-3 rounded-full px-8 py-4.5 text-[10px] font-bold uppercase tracking-widest transition-all duration-300 cursor-pointer shadow-md font-accent border ${
                   product.stock <= 0 
-                    ? 'bg-zinc-850 text-zinc-600 cursor-not-allowed'
+                    ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed border border-zinc-200 shadow-none'
                     : addedFeedback
-                      ? 'bg-white text-black font-black'
-                      : 'bg-bento-accent text-black font-black hover:scale-[1.02]'
+                      ? 'bg-zinc-900 border-zinc-900 text-white'
+                      : 'bg-zinc-950 hover:bg-black text-white text-white-forced border-zinc-950 hover:scale-[1.01]'
                 }`}
               >
                 {addedFeedback ? (
                   <>
-                    <Check className="h-5 w-5 text-black stroke-[3]" />
-                    <span>Added to Bag!</span>
+                    <Check className="h-4.5 w-4.5 text-amber-400 stroke-[3]" />
+                    <span className="text-amber-400">Added to Bag</span>
                   </>
                 ) : (
                   <>
-                    <ShoppingBag className="h-5 w-5" />
+                    <ShoppingBag className="h-4.5 w-4.5 text-white" />
                     <span>{product.stock <= 0 ? 'Out of Stock' : 'Add to Shopping Bag'}</span>
                   </>
                 )}
               </button>
+
+              {/* Wishlist toggle inside PDP */}
+              <button
+                onClick={() => toggleWishlist(product)}
+                className={`flex h-14 w-14 items-center justify-center rounded-full border transition-all cursor-pointer shadow-sm ${
+                  isFav 
+                    ? 'border-red-100 bg-red-50 text-red-500 animate-pulse' 
+                    : 'border-zinc-200 bg-white text-zinc-400 hover:border-zinc-450 hover:text-zinc-800'
+                }`}
+              >
+                <Heart className={`h-5 w-5 ${isFav ? 'fill-red-500 text-red-500' : ''}`} />
+              </button>
             </div>
 
             {/* Stock indicator */}
-            <p className="text-[10px] text-center text-zinc-500 tracking-wider mt-4.5 uppercase font-mono font-bold">
-              ⚡ Only {product.stock} units left in stock at nearby micro-fulfillment warehouse.
+            <p className="text-[9px] text-center text-zinc-400 tracking-widest mt-5 uppercase font-accent font-bold">
+              ⚡ Only {product.stock} pieces left in nearest dark-store.
             </p>
           </div>
 

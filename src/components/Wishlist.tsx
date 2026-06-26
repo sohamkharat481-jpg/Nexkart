@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { Trash2, ShoppingBag, ArrowLeft, Heart, Sparkles } from 'lucide-react';
+import { Trash2, ShoppingBag, ArrowLeft, Heart, Sparkles, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 
 export const Wishlist: React.FC = () => {
@@ -20,13 +20,13 @@ export const Wishlist: React.FC = () => {
       <div className="flex items-center space-x-4 mb-8">
         <button 
           onClick={() => setActivePage('home')}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 transition-all shadow-sm"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50 transition-all shadow-sm cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4 stroke-[1.5]" />
         </button>
-        <div>
-          <span className="text-[10px] font-black tracking-widest text-bento-accent uppercase">Your Collection</span>
-          <h1 className="text-2xl font-black uppercase tracking-tight text-zinc-900 mt-0.5 italic">My Wishlist</h1>
+        <div className="text-left">
+          <span className="text-[9px] font-bold tracking-[0.25em] text-[#8C6A15] uppercase font-accent">My Personal Catalog</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-zinc-950 mt-1 font-accent">Wishlist</h1>
         </div>
       </div>
 
@@ -34,21 +34,21 @@ export const Wishlist: React.FC = () => {
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col items-center justify-center py-20 text-center rounded-2xl border border-dashed border-zinc-200 bg-zinc-50 p-8"
+          className="flex flex-col items-center justify-center py-20 text-center rounded-3xl border border-dashed border-zinc-200 bg-zinc-50/40 p-8"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 mb-4">
-            <Heart className="h-8 w-8 stroke-[1.5]" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 mb-4 shadow-inner">
+            <Heart className="h-6 w-6 stroke-[1.5]" />
           </div>
-          <h2 className="text-lg font-black uppercase text-zinc-850">Your Wishlist is Empty</h2>
-          <p className="mt-2 text-sm text-zinc-500 max-w-md font-sans">
-            Explore our curated catalog of modern streetwear, premium apparel, and sneakers to build your personal collection.
+          <h2 className="text-base font-bold uppercase tracking-wider text-zinc-900 font-accent">Your Wishlist is Empty</h2>
+          <p className="mt-2 text-xs text-zinc-400 max-w-md font-sans font-medium">
+            Stage premium silhouettes, modern sneakers, or customized coordinate accessories in your wardrobe wishlist to lock express dispatch alternatives.
           </p>
           <button 
             onClick={() => setActivePage('home')}
-            className="mt-6 inline-flex items-center space-x-2 rounded-full bg-zinc-900 px-6 py-2.5 text-xs font-black uppercase tracking-wider text-white hover:opacity-90 transition-all shadow-md"
+            className="mt-6 inline-flex items-center space-x-2 rounded-full bg-zinc-950 hover:bg-black px-6 py-3.5 text-[9px] font-bold uppercase tracking-widest text-white hover:text-white transition-all shadow-md font-accent border border-zinc-950"
           >
-            <Sparkles className="h-4 w-4 text-bento-accent" />
-            <span>Browse Products</span>
+            <Sparkles className="h-3.5 w-3.5 text-amber-400" />
+            <span>Browse Collections</span>
           </button>
         </motion.div>
       ) : (
@@ -60,70 +60,75 @@ export const Wishlist: React.FC = () => {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white p-3 shadow-sm transition-all hover:border-bento-accent/80 hover:shadow-md"
+              transition={{ type: "spring", stiffness: 300, damping: 24 }}
+              className="group cursor-pointer flex flex-col justify-between relative bg-white rounded-[24px] p-4.5 border border-zinc-200/60 hover:border-amber-200 transition-all duration-300 h-[520px]"
             >
-              {/* Product Image */}
-              <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-100">
+              {/* Portrait Product Image Container */}
+              <div className="relative overflow-hidden rounded-[18px] bg-zinc-50 h-[330px] shrink-0 border border-zinc-100 shadow-sm">
                 <img 
                   src={product.image} 
                   alt={product.name} 
-                  className="h-full w-full object-cover object-center transition-all duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover object-center transition-transform duration-750 ease-out group-hover:scale-105"
                   referrerPolicy="no-referrer"
                 />
                 
                 {/* Remove heart button */}
                 <button 
-                  onClick={() => removeFromWishlist(product.id)}
-                  className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-red-500 shadow-md backdrop-blur-sm transition-all hover:scale-110"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeFromWishlist(product.id);
+                  }}
+                  className="absolute right-3.5 top-3.5 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white text-red-500 shadow-md border border-zinc-200/60 cursor-pointer transition-all hover:scale-105 active:scale-95"
                 >
-                  <Heart className="h-4.5 w-4.5 fill-red-500 stroke-[1.5]" />
+                  <Heart className="h-4 w-4 fill-red-500 stroke-[1.5]" />
                 </button>
-                
-                {/* Brand label */}
-                <div className="absolute bottom-3 left-3 rounded-md bg-zinc-900/90 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-white backdrop-blur-sm">
-                  {product.brand}
-                </div>
               </div>
 
-              {/* Info */}
-              <div className="mt-4 flex flex-1 flex-col">
-                <div className="flex-1">
-                  <h3 className="font-sans text-xs font-bold uppercase text-zinc-500 tracking-wider">
-                    {product.category}
-                  </h3>
-                  <h2 className="mt-1 font-display text-base font-black text-zinc-850 tracking-tight leading-snug line-clamp-1">
+              {/* Brand, Name, Category */}
+              <div className="flex-1 flex flex-col justify-between mt-4">
+                <div className="text-left">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[9px] font-bold tracking-[0.25em] text-zinc-400 uppercase leading-none font-accent">{product.brand}</p>
+                    <span className="text-[9px] font-bold tracking-wider uppercase bg-[#FFFDF0] border border-amber-100/50 text-[#8C6A15] px-2 py-0.5 rounded-full font-accent">
+                      {product.category}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-sm font-extrabold tracking-wide text-zinc-950 uppercase leading-tight line-clamp-1 font-accent">
                     {product.name}
-                  </h2>
-                  
-                  {/* Price */}
-                  <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                    <span className="text-lg font-black text-zinc-900">${product.price}</span>
+                  </h3>
+                </div>
+
+                <div>
+                  {/* Price Block */}
+                  <div className="mt-2 flex items-baseline gap-2 font-accent text-left">
+                    <span className="text-base font-extrabold text-zinc-950">${product.price}</span>
                     {product.originalPrice && (
                       <>
-                        <span className="text-xs text-zinc-400 line-through font-bold">${product.originalPrice}</span>
-                        <span className="text-[9px] font-black bg-red-50 text-red-600 px-1.5 py-0.5 rounded border border-red-100 font-sans tracking-tight">
-                          -{Math.round((1 - product.price / product.originalPrice) * 100)}%
+                        <span className="text-xs text-zinc-400 line-through font-semibold">${product.originalPrice}</span>
+                        <span className="text-[8px] font-bold bg-red-50 text-red-600 border border-red-150 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                          SAVE {Math.round((1 - product.price / product.originalPrice) * 100)}%
                         </span>
                       </>
                     )}
                   </div>
-                </div>
 
-                {/* Actions */}
-                <div className="mt-4 grid grid-cols-5 gap-2">
-                  <button 
-                    onClick={() => handleMoveToCart(product)}
-                    className="col-span-4 flex items-center justify-center space-x-2 rounded-xl bg-zinc-900 py-2.5 text-xs font-bold text-white transition-colors hover:bg-zinc-800"
-                  >
-                    <ShoppingBag className="h-3.5 w-3.5" />
-                    <span>Move to Bag</span>
-                  </button>
-                  <button 
-                    onClick={() => removeFromWishlist(product.id)}
-                    className="flex items-center justify-center rounded-xl border border-zinc-200 text-zinc-500 transition-colors hover:bg-red-50 hover:text-red-500 hover:border-red-100"
-                  >
-                    <Trash2 className="h-4.5 w-4.5" />
-                  </button>
+                  {/* Actions Block */}
+                  <div className="mt-4 flex items-center gap-2 font-accent">
+                    <button 
+                      onClick={() => handleMoveToCart(product)}
+                      className="flex-1 rounded-full bg-zinc-950 hover:bg-black text-white text-white-forced border border-zinc-950 py-3 px-4 text-[9px] font-bold tracking-widest uppercase transition-all duration-300 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                    >
+                      <ShoppingBag className="h-3.5 w-3.5" />
+                      <span>Move to Bag</span>
+                    </button>
+                    <button 
+                      onClick={() => removeFromWishlist(product.id)}
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-zinc-200 text-zinc-400 hover:text-red-500 hover:border-red-200 transition-colors shrink-0 cursor-pointer"
+                      title="Remove"
+                    >
+                      <Trash2 className="h-3.5 w-3.5 stroke-[1.8]" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </motion.div>

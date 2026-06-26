@@ -1,35 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Outfit", sans-serif;
+  --font-display: "Cormorant Garamond", "Playfair Display", serif;
+  --font-accent: "Outfit", sans-serif;
 
-  /* Bento color palette override to clean premium white/light yellow theme */
+  /* Premium High-End Luxury Light Palette (Zara / Nike / Apple vibes) */
   --color-zinc-950: #FFFFFF; /* Primary White background (70%) */
-  --color-zinc-900: #FFFDF0; /* Secondary Light Yellow cream background (30%) */
-  --color-zinc-850: #FAF8E5; /* Soft pastel cream/yellow shadow/border */
-  --color-zinc-800: #EAE6CE; /* Light warm border color */
-  --color-zinc-700: #7F7C68; /* Subdued borders or text */
-  --color-zinc-600: #595748; /* Subtitles */
-  --color-zinc-500: #403E33; /* Secondary text */
-  --color-zinc-400: #2A2922; /* Primary text instead of white */
-  --color-zinc-300: #1C1B16;
-  --color-zinc-200: #12120F;
-  --color-zinc-100: #0A0A08;
+  --color-zinc-900: #FFFDF0; /* Secondary premium soft light yellow background (30%) */
+  --color-zinc-850: #FFFCE5; /* Clean warm light yellow container fill */
+  --color-zinc-800: #FFF4CC; /* Subtle elegant soft yellow border */
+  --color-zinc-700: #9CA3AF; /* Muted details */
+  --color-zinc-600: #6B7280; /* Silver grey labels */
+  --color-zinc-500: #4B5563; /* Charcoal secondary text */
+  --color-zinc-400: #111827; /* Rich dark charcoal primary text */
+  --color-zinc-300: #0F172A;
+  --color-zinc-200: #0F172A;
+  --color-zinc-100: #020617;
   
-  /* Theme highlight colors: Premium soft pastel yellow */
-  --color-bento-accent: #FFF5CC; /* Soft pastel yellow accent */
-  --color-bento-accent-dark: #A18D35; /* Gold-tinted contrast text */
+  /* Luxury Gold / Premium Fashion Accent (High Contrast, high-end) */
+  --color-bento-accent: #E5B842; /* Pure luxury warm gold accent */
+  --color-bento-accent-dark: #8C6A15; /* High contrast gold-charcoal */
   
-  /* Extra bold bento card rounded corners */
-  --radius-xl: 1rem;
-  --radius-2xl: 1.5rem;
-  --radius-3xl: 2rem;
+  /* Soft elegant rounded corners */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
 }
 
 @layer utilities {
-  /* Scrollbar hiding for horizontal category lists */
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
@@ -41,107 +41,151 @@
 
 /* Global styling overrides */
 body {
-  background-color: #FFFFFF; /* 70% White */
-  color: #1E1D19; /* High-contrast charcoal text */
+  background-color: #FFFFFF;
+  color: #111827;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background-color: #FFF2B2 !important;
-  color: #1E1D19 !important;
+  background-color: #F5E6BE !important;
+  color: #111827 !important;
 }
 
-/* Elegant display headings with premium charcoal styling */
+/* Elegant high-fashion headings (Modern, Clean, NOT forced italicized/uppercase unless styled) */
 h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-display);
-  font-weight: 850 !important;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  font-style: italic;
-  color: #1E1D19 !important;
+  color: #111827 !important;
 }
 
-/* Override text-white classes to be dark charcoal on light layout, unless in explicit dark sections */
+/* Accent fonts for tech details, prices, stats */
+.font-accent {
+  font-family: var(--font-accent);
+}
+
+/* Keep CTA buttons and specific text visible on standard light backgrounds */
 .text-white {
-  color: #1E1D19 !important;
+  color: #111827 !important;
 }
 
-/* Except for explicit dark backgrounds like buttons, headers or footers */
-.bg-black .text-white,
-.bg-zinc-900 .text-white,
-.bg-zinc-950 .text-white,
-.bg-zinc-850 .text-white,
-.bg-zinc-800 .text-white,
-button.bg-black .text-white,
-button.bg-zinc-900 .text-white,
-button.bg-zinc-950 .text-white,
-.text-white-forced,
-/* Buttons / badging exceptions */
-button.bg-zinc-950,
-button.bg-zinc-900,
-button.bg-black,
+/* Force standard light-zinc text utilities to map to rich dark charcoal and dark grays on light backgrounds */
+.text-zinc-950 {
+  color: #111111 !important;
+}
+.text-zinc-900 {
+  color: #1F2937 !important;
+}
+.text-zinc-850 {
+  color: #374151 !important;
+}
+.text-zinc-800 {
+  color: #4B5563 !important;
+}
+
+/* Also map text-white-forced to be dark by default so that it's readable on white/light yellow backgrounds */
+.text-white-forced {
+  color: #111111 !important;
+}
+
+/* EXCEPTIONS: Truly dark containers/elements where text MUST be white for accessibility */
 .bg-black,
-.bg-black p,
-.bg-black span,
-.bg-black h1,
-.bg-black h2,
-.bg-black h3,
-.bg-zinc-950 button p,
-.bg-zinc-900 button p,
-.bg-zinc-950 button span,
-.bg-zinc-900 button span,
-.bg-zinc-950 h1,
-.bg-zinc-950 h2,
-.bg-zinc-950 h3,
-.bg-zinc-900 h1,
-.bg-zinc-900 h2,
-.bg-zinc-900 h3 {
+.bg-zinc-100,
+.bg-zinc-200,
+.bg-zinc-300,
+.bg-zinc-400,
+.bg-emerald-600,
+.bg-red-600 {
   color: #FFFFFF !important;
 }
 
-/* Specific button styles */
+/* Inside these dark containers, text elements should be white */
+.bg-black .text-white,
+.bg-black .text-white-forced,
+.bg-black .text-zinc-950,
+.bg-black .text-zinc-900,
+.bg-black p, .bg-black span, .bg-black h1, .bg-black h2, .bg-black h3, .bg-black div, .bg-black strong,
+.bg-zinc-100 .text-white, .bg-zinc-100 .text-white-forced, .bg-zinc-100 .text-zinc-950, .bg-zinc-100 .text-zinc-900,
+.bg-zinc-100 p, .bg-zinc-100 span, .bg-zinc-100 h1, .bg-zinc-100 h2, .bg-zinc-100 h3, .bg-zinc-100 div,
+.bg-zinc-200 .text-white, .bg-zinc-200 .text-white-forced, .bg-zinc-200 .text-zinc-950, .bg-zinc-200 .text-zinc-900,
+.bg-zinc-200 p, .bg-zinc-200 span, .bg-zinc-200 h1, .bg-zinc-200 h2, .bg-zinc-200 h3, .bg-zinc-200 div,
+.bg-zinc-300 .text-white, .bg-zinc-300 .text-white-forced, .bg-zinc-300 .text-zinc-950, .bg-zinc-300 .text-zinc-900,
+.bg-zinc-300 p, .bg-zinc-300 span, .bg-zinc-300 h1, .bg-zinc-300 h2, .bg-zinc-300 h3, .bg-zinc-300 div,
+.bg-zinc-400 .text-white, .bg-zinc-400 .text-white-forced, .bg-zinc-400 .text-zinc-950, .bg-zinc-400 .text-zinc-900,
+.bg-zinc-400 p, .bg-zinc-400 span, .bg-zinc-400 h1, .bg-zinc-400 h2, .bg-zinc-400 h3, .bg-zinc-400 div,
+.bg-emerald-600 .text-white, .bg-emerald-600 .text-white-forced, .bg-emerald-600 p, .bg-emerald-600 span,
+.bg-red-600 .text-white, .bg-red-600 .text-white-forced, .bg-red-600 p, .bg-red-600 span {
+  color: #FFFFFF !important;
+}
+
+/* Hover exceptions for buttons that turn black on hover */
+.hover\:bg-black:hover,
+.hover\:bg-black:hover .text-white,
+.hover\:bg-black:hover .text-white-forced,
+.hover\:bg-black:hover span,
+.hover\:bg-black:hover p,
+.hover\:bg-zinc-950:hover,
+.hover\:bg-zinc-950:hover .text-white,
+.hover\:bg-zinc-950:hover .text-white-forced,
+.hover\:bg-zinc-950:hover span,
+.hover\:bg-zinc-950:hover p {
+  /* Wait, hover:bg-zinc-950 is a white background hover, so we want it to have dark text! */
+}
+
+/* Ensure hover:bg-black actually forces white text */
+.hover\:bg-black:hover,
+.hover\:bg-black:hover .text-white,
+.hover\:bg-black:hover .text-white-forced,
+.hover\:bg-black:hover span,
+.hover\:bg-black:hover p,
+.hover\:bg-black:hover div,
+.hover\:bg-black:hover svg {
+  color: #FFFFFF !important;
+}
+
+/* Override text inside gold elements to be rich dark charcoal for maximum contrast */
 button.bg-bento-accent,
 button.bg-bento-accent span,
 button.bg-bento-accent p,
 .bg-bento-accent,
 .bg-bento-accent p,
-.bg-bento-accent span {
-  color: #1E1D19 !important;
+.bg-bento-accent span,
+.bg-bento-accent div {
+  color: #111827 !important;
 }
 
-/* Custom dark components */
+/* Custom header component rules */
 header#nav_header, nav#mobile_bottom_nav {
-  background-color: rgba(255, 255, 255, 0.85) !important;
-  backdrop-blur: 16px;
-  border-bottom: 1px solid #EAE6CE;
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid #E5E7EB;
 }
 
 header#nav_header .text-white,
 nav#mobile_bottom_nav .text-white,
 header#nav_header span,
 nav#mobile_bottom_nav span {
-  color: #1E1D19 !important;
+  color: #111827 !important;
 }
 
 nav#mobile_bottom_nav {
   background-color: rgba(255, 255, 255, 0.95) !important;
-  border-top: 1px solid #EAE6CE;
+  border-top: 1px solid #E5E7EB;
 }
 
 nav#mobile_bottom_nav .text-zinc-500 {
-  color: #7F7C68 !important;
+  color: #6B7280 !important;
 }
 
-/* Micro animations for hover cards with subtle shadows */
+/* Premium smooth shadow cards for fashion drops */
 .bento-card-hover {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  background-color: #FFFDF0; /* 30% Light Pastel Yellow base */
-  border: 1px solid #EAE6CE;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: #FFFFFF;
+  border: 1px solid #F3F4F6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.02);
 }
+
 .bento-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: #FFF5CC;
-  box-shadow: 0 10px 24px rgba(234, 230, 206, 0.4);
+  transform: translateY(-4px);
+  border-color: #E5E7EB;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
 }

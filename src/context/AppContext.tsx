@@ -53,6 +53,8 @@ interface AppContextType {
   updateUserAddress: (id: string, address: Omit<SavedAddress, 'id'>) => void;
   deleteUserAddress: (id: string) => void;
   setDefaultAddress: (id: string) => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -62,6 +64,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activePage, setActivePage] = useState<ActivePage>('home');
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Load state from localStorage on init
   const [currentUser, setCurrentUserState] = useState<User | null>(() => {
@@ -326,7 +329,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setUserAddresses(prev => {
       if (newAddr.isDefault) {
-        return prev.map(a => ({ ...a, isDefault: false })).concat(newAddr);
+        return [...prev.map(a => ({ ...a, isDefault: false })), newAddr];
       }
       return [...prev, newAddr];
     });
@@ -400,7 +403,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addUserAddress,
       updateUserAddress,
       deleteUserAddress,
-      setDefaultAddress
+      setDefaultAddress,
+      searchQuery,
+      setSearchQuery
     }}>
       {children}
     </AppContext.Provider>

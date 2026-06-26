@@ -57,3 +57,10 @@ export interface User {
   name: string;
   role: 'user' | 'admin';
 }
+
+export interface CategoryItem {
+  name: string;
+  label: string;
+  count: number;
+  image: string;
+}
